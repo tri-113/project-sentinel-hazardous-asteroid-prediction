@@ -38,9 +38,37 @@ Install the dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Open `Untitled.ipynb` in Jupyter. For training and evaluation, place the original dataset (`neo (3).csv`) in the notebook directory. The dataset was not included with the supplied files.
+Open [`Untitled.ipynb`](Untitled.ipynb) in Jupyter. For training and evaluation, place the original dataset (`neo (3).csv`) in the notebook directory. The dataset was not included with the supplied files.
 
-The saved model is a joblib-serialized scikit-learn pipeline. Only load pickle/joblib files that you trust.
+## Pretrained model
+
+The original 161 MiB pretrained Random Forest pipeline is stored as a losslessly compressed archive in 12 numbered parts under [`model/parts/`](model/parts/). After cloning the repository, run:
+
+```bash
+python restore_model.py
+```
+
+This restores `hazardous_asteroid_model.pkl` in the repository root and verifies its SHA-256 checksum. No retraining or external download is needed. The saved model is a joblib-serialized scikit-learn 1.7.2 pipeline.
+
+To load the restored model:
+
+```python
+import joblib
+import pandas as pd
+
+model = joblib.load("hazardous_asteroid_model.pkl")
+observation = pd.DataFrame([{
+    "est_diameter_min": 0.5,
+    "relative_velocity": 45000,
+    "miss_distance": 30000000,
+    "absolute_magnitude": 22
+}])
+score = model.predict_proba(observation)[0, 1]
+label = "Potentially Hazardous" if score >= 0.1 else "Non-Hazardous"
+print(label, score)
+```
+
+Only load pickle/joblib files that you trust.
 
 ## Limitations
 

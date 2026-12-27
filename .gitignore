@@ -7,3 +7,4 @@ venv/
 .env.*
 .DS_Store
 neo (3).csv
+/hazardous_asteroid_model.pkl
